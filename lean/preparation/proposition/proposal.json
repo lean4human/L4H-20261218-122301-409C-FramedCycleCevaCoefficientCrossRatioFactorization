@@ -1,0 +1,190 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $n\\ge 2$ and $N\\ge 3$. Take an oriented cycle with vertices $p_i\\in\\mathbb R^n$, indexed modulo $N$, with $n-1$ ordered frame points $q_i=(q_{i,1},\\ldots,q_{i,n-1})$ at each vertex.",
+      "id": "affine-cycle-en",
+      "lean_fragment": "  ∀ {m d : ℕ}, 1 ≤ d →\n    ∀ (p : Fin (m + 3) → Fin (d + 1) → ℝ)\n      (q : Fin (m + 3) → Fin d → Fin (d + 1) → ℝ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $P_i=(p_i,1)$ and $Q_i=((q_{i,1},1),\\ldots,(q_{i,n-1},1))$. The bracket $[a\\,b\\,q_i]$ is the determinant with columns given by the homogeneous lifts of $a$ and $b$, followed by $Q_i$.",
+      "id": "homogeneous-bracket-en",
+      "lean_fragment": "noncomputable def framedCycleBracket {K : Type*} [Field K] {d : ℕ}\n    (a b : Fin (d + 2) → K) (q : Fin d → Fin (d + 2) → K) : K :=\n  (Pi.basisFun K (Fin (d + 2))).det (Matrix.vecCons a (Matrix.vecCons b q))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every $i$, both $[p_i\\,p_{i+1}\\,q_i]$ and $[p_i\\,p_{i+1}\\,q_{i+1}]$ are nonzero. Frame points at different vertices may coincide, and a frame point may be a cycle vertex.",
+      "id": "both-brackets-and-incidences-en",
+      "lean_fragment": "      (hnum : ∀ i : Fin (m + 3),\n        framedCycleBracket (Fin.snoc (α := fun _ => ℝ) (p i) 1)\n          (Fin.snoc (α := fun _ => ℝ) (p (finRotate (m + 3) i)) 1)\n          (fun j : Fin d => Fin.snoc (α := fun _ => ℝ) (q (finRotate (m + 3) i) j) 1) ≠ 0)\n      (hden : ∀ i : Fin (m + 3),\n        framedCycleBracket (Fin.snoc (α := fun _ => ℝ) (p i) 1)\n          (Fin.snoc (α := fun _ => ℝ) (p (finRotate (m + 3) i)) 1)\n          (fun j : Fin d => Fin.snoc (α := fun _ => ℝ) (q i j) 1) ≠ 0),",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Take any common auxiliary projective hyperplane $\\ker h$ avoiding all the cycle vertices, so $h(P_i)\\ne 0$ for every $i$. At vertex $i$, put $F_i(x)=\\det(x,P_i,Q_i)$, with the entries of $Q_i$ used as separate columns. Its kernel is the hyperplane of the framed vertex. The local pencil consists of the hyperplanes through $\\ker h\\cap\\ker F_i$ and is given by the surjective map $L_i(x)=(h(x),F_i(x))$.",
+      "id": "local-pencil-en",
+      "lean_fragment": "        ∀ (h : (Fin (d + 2) → ℝ) →ₗ[ℝ] ℝ), (∀ i, h (P i) ≠ 0) →\n          (∏ i ∈ framedCycleCrossRatioVertices P Q h, framedCycleFactor P Q h i) =\n            (∏ i ∈ framedCycleCrossRatioVertices P Q hInfinity, framedCycleFactor P Q hInfinity i) ∧\n          (∀ i : Fin (m + 3),\n            Function.Surjective (framedCyclePencil h (framedCycleFrameCovector (P i) (Q i))) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "On the resulting projective line use the ordered points\n$$\n\\begin{gathered}\nO=[1:0],\\qquad I=[0:1],\\\\\nR_i=[h(P_{i-1}):-F_i(P_{i-1})],\\\\\nS_i=[h(P_{i+1}):F_i(P_{i+1})].\n\\end{gathered}\n$$\nThus $R_i$ is the projection of the predecessor followed by reflection in the second coordinate, and $S_i$ is the projection of the successor.",
+      "id": "ordered-projections-en",
+      "lean_fragment": "def framedCycleZero {K : Type*} [Field K] : K × K := (1, 0)\n\ndef framedCycleInfinity {K : Type*} [Field K] : K × K := (0, 1)\n\ndef framedCycleReflect {K : Type*} [Field K] (u : K × K) : K × K := (u.1, -u.2)\n\n/-- The ordered bracket ratios of Definition 2.4. -/\nnoncomputable def framedCycleCeva {K : Type*} [Field K] {m d : ℕ}\n    (p : Fin (m + 3) → Fin (d + 2) → K)\n    (q : Fin (m + 3) → Fin d → Fin (d + 2) → K) : K :=\n  ∏ i : Fin (m + 3),\n    framedCycleBracket (p i) (p (finRotate (m + 3) i)) (q (finRotate (m + 3) i)) /\n      framedCycleBracket (p i) (p (finRotate (m + 3) i)) (q i)\n\n/-- Project the predecessor through the local pencil and reflect its second coordinate. -/\nnoncomputable def framedCycleReflectedPredecessor {K : Type*} [Field K] {m d : ℕ}\n    (p : Fin (m + 3) → Fin (d + 2) → K)\n    (q : Fin (m + 3) → Fin d → Fin (d + 2) → K)\n    (h : (Fin (d + 2) → K) →ₗ[K] K) (i : Fin (m + 3)) : K × K :=\n  framedCycleReflect\n    (framedCyclePencil h (framedCycleFrameCovector (p i) (q i)) (p ((finRotate (m + 3)).symm i)))\n\nnoncomputable def framedCycleProjectedSuccessor {K : Type*} [Field K] {m d : ℕ}\n    (p : Fin (m + 3) → Fin (d + 2) → K)\n    (q : Fin (m + 3) → Fin d → Fin (d + 2) → K)\n    (h : (Fin (d + 2) → K) →ₗ[K] K) (i : Fin (m + 3)) : K × K :=\n  framedCyclePencil h (framedCycleFrameCovector (p i) (q i)) (p (finRotate (m + 3) i))\n\nnoncomputable def framedCycleFactor {K : Type*} [Field K] {m d : ℕ}\n    (p : Fin (m + 3) → Fin (d + 2) → K)\n    (q : Fin (m + 3) → Fin d → Fin (d + 2) → K)\n    (h : (Fin (d + 2) → K) →ₗ[K] K) (i : Fin (m + 3)) : K :=\n  framedCycleCrossRatioOfLifts framedCycleZero framedCycleInfinity\n    (framedCycleReflectedPredecessor p q h i) (framedCycleProjectedSuccessor p q h i)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For homogeneous representatives $o,\\iota,r,s$ of these points, use the cross-ratio\n$$\n\\operatorname{cr}(O,I;R_i,S_i)\n=\\frac{\\det(o,r)\\det(\\iota,s)}{\\det(\\iota,r)\\det(o,s)}.\n$$",
+      "id": "projective-cross-ratio-en",
+      "lean_fragment": "noncomputable def framedCycleDetTwo {K : Type*} [Field K] (u v : K × K) : K :=\n  Matrix.det !![u.1, v.1; u.2, v.2]\n\ndef framedCycleFourDistinct {K : Type*} [Field K] (o i r s : K × K) : Prop :=\n  framedCycleDetTwo o i ≠ 0 ∧ framedCycleDetTwo o r ≠ 0 ∧ framedCycleDetTwo o s ≠ 0 ∧\n    framedCycleDetTwo i r ≠ 0 ∧ framedCycleDetTwo i s ≠ 0 ∧ framedCycleDetTwo r s ≠ 0\n\n/-- The determinant quotient for the ordered projective quadruple (o, i, r, s). -/\nnoncomputable def framedCycleCrossRatioOfLifts {K : Type*} [Field K]\n    (o i r s : K × K) : K :=\n  (framedCycleDetTwo o r * framedCycleDetTwo i s) /\n    (framedCycleDetTwo i r * framedCycleDetTwo o s)\n\nnoncomputable def framedCycleCrossRatio {K : Type*} [Field K]\n    (o i r s : Projectivization K (K × K)) : K :=\n  framedCycleCrossRatioOfLifts o.rep i.rep r.rep s.rep",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Keep exactly the indices $J_h$ at which the four projective points are pairwise distinct. The quotient equals $1$ exactly at the omitted indices.",
+      "id": "four-distinct-filter-en",
+      "lean_fragment": "          (∀ i : Fin (m + 3),\n            Function.Surjective (framedCyclePencil h (framedCycleFrameCovector (P i) (Q i))) ∧\n            (framedCycleFactor P Q h i = 1 ↔ i ∉ framedCycleCrossRatioVertices P Q h) ∧\n            let r := framedCycleReflectedPredecessor P Q h i\n            let s := framedCycleProjectedSuccessor P Q h i\n            ∃ (ho : (framedCycleZero : ℝ × ℝ) ≠ 0)\n              (hi : (framedCycleInfinity : ℝ × ℝ) ≠ 0) (hr : r ≠ 0) (hs : s ≠ 0),\n              let O := Projectivization.mk ℝ framedCycleZero ho\n              let I := Projectivization.mk ℝ framedCycleInfinity hi\n              let R := Projectivization.mk ℝ r hr\n              let S := Projectivization.mk ℝ s hs\n              framedCycleFactor P Q h i = framedCycleCrossRatio O I R S ∧\n                (i ∈ framedCycleCrossRatioVertices P Q h ↔\n                  O ≠ I ∧ O ≠ R ∧ O ≠ S ∧ I ≠ R ∧ I ≠ S ∧ R ≠ S)) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The filtered product satisfies\n$$\n\\prod_{i\\in J_h}\\operatorname{cr}(O,I;R_i,S_i)\n=\\prod_{i=1}^N\\frac{[p_i\\,p_{i+1}\\,q_{i+1}]}{[p_i\\,p_{i+1}\\,q_i]}.\n$$",
+      "id": "ordered-product-en",
+      "lean_fragment": "      let hInfinity : (Fin (d + 2) → ℝ) →ₗ[ℝ] ℝ := LinearMap.proj (Fin.last (d + 1))\n      (framedCycleCeva P Q =\n        ∏ i ∈ framedCycleCrossRatioVertices P Q hInfinity, framedCycleFactor P Q hInfinity i) ∧\n        ∀ (h : (Fin (d + 2) → ℝ) →ₗ[ℝ] ℝ), (∀ i, h (P i) ≠ 0) →\n          (∏ i ∈ framedCycleCrossRatioVertices P Q h, framedCycleFactor P Q h i) =\n            (∏ i ∈ framedCycleCrossRatioVertices P Q hInfinity, framedCycleFactor P Q hInfinity i) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The identity holds for the last-coordinate covector and every other admissible $h$, so the final product is independent of the auxiliary hyperplane.",
+      "id": "auxiliary-independence-en",
+      "lean_fragment": "      let hInfinity : (Fin (d + 2) → ℝ) →ₗ[ℝ] ℝ := LinearMap.proj (Fin.last (d + 1))\n      (framedCycleCeva P Q =\n        ∏ i ∈ framedCycleCrossRatioVertices P Q hInfinity, framedCycleFactor P Q hInfinity i) ∧\n        ∀ (h : (Fin (d + 2) → ℝ) →ₗ[ℝ] ℝ), (∀ i, h (P i) ≠ 0) →\n          (∏ i ∈ framedCycleCrossRatioVertices P Q h, framedCycleFactor P Q h i) =\n            (∏ i ∈ framedCycleCrossRatioVertices P Q hInfinity, framedCycleFactor P Q hInfinity i) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Under any projective transformation represented by $A\\in\\mathrm{GL}_{n+1}(\\mathbb R)$, transport the cycle and frame lifts by $A$ and use $h\\circ A^{-1}$ for the transported hyperplane. Each local value and the set of retained indices are then preserved.",
+      "id": "projective-transport-en",
+      "lean_fragment": "          ∀ (A : (Fin (d + 2) → ℝ) ≃ₗ[ℝ] (Fin (d + 2) → ℝ)) (i : Fin (m + 3)),\n            let P' := A ∘ P\n            let Q' := fun j => A ∘ Q j\n            let h' := h.comp A.symm.toLinearMap\n            (framedCycleFactor P' Q' h' i = framedCycleFactor P Q h i) ∧\n              (i ∈ framedCycleCrossRatioVertices P' Q' h' ↔\n                i ∈ framedCycleCrossRatioVertices P Q h)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "设 $n\\ge 2$、$N\\ge 3$。取一条有向循环，顶点为 $p_i\\in\\mathbb R^n$，下标按模 $N$ 计算。每个顶点配有 $n-1$ 个按序排列的框架点 $q_i=(q_{i,1},\\ldots,q_{i,n-1})$。",
+      "id": "affine-cycle-zh",
+      "lean_fragment": "  ∀ {m d : ℕ}, 1 ≤ d →\n    ∀ (p : Fin (m + 3) → Fin (d + 1) → ℝ)\n      (q : Fin (m + 3) → Fin d → Fin (d + 1) → ℝ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "记 $P_i=(p_i,1)$，$Q_i=((q_{i,1},1),\\ldots,(q_{i,n-1},1))$。括号 $[a\\,b\\,q_i]$ 表示以 $a$ 和 $b$ 的齐次提升以及 $Q_i$ 中的向量依次为列的行列式。",
+      "id": "homogeneous-bracket-zh",
+      "lean_fragment": "noncomputable def framedCycleBracket {K : Type*} [Field K] {d : ℕ}\n    (a b : Fin (d + 2) → K) (q : Fin d → Fin (d + 2) → K) : K :=\n  (Pi.basisFun K (Fin (d + 2))).det (Matrix.vecCons a (Matrix.vecCons b q))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "对每个 $i$，要求 $[p_i\\,p_{i+1}\\,q_i]$ 和 $[p_i\\,p_{i+1}\\,q_{i+1}]$ 都非零。 不同顶点的框架点可以重合，框架点也可以是循环顶点。",
+      "id": "both-brackets-and-incidences-zh",
+      "lean_fragment": "      (hnum : ∀ i : Fin (m + 3),\n        framedCycleBracket (Fin.snoc (α := fun _ => ℝ) (p i) 1)\n          (Fin.snoc (α := fun _ => ℝ) (p (finRotate (m + 3) i)) 1)\n          (fun j : Fin d => Fin.snoc (α := fun _ => ℝ) (q (finRotate (m + 3) i) j) 1) ≠ 0)\n      (hden : ∀ i : Fin (m + 3),\n        framedCycleBracket (Fin.snoc (α := fun _ => ℝ) (p i) 1)\n          (Fin.snoc (α := fun _ => ℝ) (p (finRotate (m + 3) i)) 1)\n          (fun j : Fin d => Fin.snoc (α := fun _ => ℝ) (q i j) 1) ≠ 0),",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "任选一个避开所有循环顶点的公共辅助射影超平面 $\\ker h$，即每个 $i$ 都满足 $h(P_i)\\ne 0$。在顶点 $i$ 处，令 $F_i(x)=\\det(x,P_i,Q_i)$，其中 $Q_i$ 的各项分别作为列。其核是由该顶点及其框架点确定的超平面。经过 $\\ker h\\cap\\ker F_i$ 的超平面构成该顶点的超平面束，由满射 $L_i(x)=(h(x),F_i(x))$ 给出。",
+      "id": "local-pencil-zh",
+      "lean_fragment": "        ∀ (h : (Fin (d + 2) → ℝ) →ₗ[ℝ] ℝ), (∀ i, h (P i) ≠ 0) →\n          (∏ i ∈ framedCycleCrossRatioVertices P Q h, framedCycleFactor P Q h i) =\n            (∏ i ∈ framedCycleCrossRatioVertices P Q hInfinity, framedCycleFactor P Q hInfinity i) ∧\n          (∀ i : Fin (m + 3),\n            Function.Surjective (framedCyclePencil h (framedCycleFrameCovector (P i) (Q i))) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "在对应的射影线上按顺序取四点\n$$\n\\begin{gathered}\nO=[1:0],\\qquad I=[0:1],\\\\\nR_i=[h(P_{i-1}):-F_i(P_{i-1})],\\\\\nS_i=[h(P_{i+1}):F_i(P_{i+1})].\n\\end{gathered}\n$$\n也就是说，先投影前驱顶点，再将第二个坐标变号，得到 $R_i$；投影后继顶点得到 $S_i$。",
+      "id": "ordered-projections-zh",
+      "lean_fragment": "def framedCycleZero {K : Type*} [Field K] : K × K := (1, 0)\n\ndef framedCycleInfinity {K : Type*} [Field K] : K × K := (0, 1)\n\ndef framedCycleReflect {K : Type*} [Field K] (u : K × K) : K × K := (u.1, -u.2)\n\n/-- The ordered bracket ratios of Definition 2.4. -/\nnoncomputable def framedCycleCeva {K : Type*} [Field K] {m d : ℕ}\n    (p : Fin (m + 3) → Fin (d + 2) → K)\n    (q : Fin (m + 3) → Fin d → Fin (d + 2) → K) : K :=\n  ∏ i : Fin (m + 3),\n    framedCycleBracket (p i) (p (finRotate (m + 3) i)) (q (finRotate (m + 3) i)) /\n      framedCycleBracket (p i) (p (finRotate (m + 3) i)) (q i)\n\n/-- Project the predecessor through the local pencil and reflect its second coordinate. -/\nnoncomputable def framedCycleReflectedPredecessor {K : Type*} [Field K] {m d : ℕ}\n    (p : Fin (m + 3) → Fin (d + 2) → K)\n    (q : Fin (m + 3) → Fin d → Fin (d + 2) → K)\n    (h : (Fin (d + 2) → K) →ₗ[K] K) (i : Fin (m + 3)) : K × K :=\n  framedCycleReflect\n    (framedCyclePencil h (framedCycleFrameCovector (p i) (q i)) (p ((finRotate (m + 3)).symm i)))\n\nnoncomputable def framedCycleProjectedSuccessor {K : Type*} [Field K] {m d : ℕ}\n    (p : Fin (m + 3) → Fin (d + 2) → K)\n    (q : Fin (m + 3) → Fin d → Fin (d + 2) → K)\n    (h : (Fin (d + 2) → K) →ₗ[K] K) (i : Fin (m + 3)) : K × K :=\n  framedCyclePencil h (framedCycleFrameCovector (p i) (q i)) (p (finRotate (m + 3) i))\n\nnoncomputable def framedCycleFactor {K : Type*} [Field K] {m d : ℕ}\n    (p : Fin (m + 3) → Fin (d + 2) → K)\n    (q : Fin (m + 3) → Fin d → Fin (d + 2) → K)\n    (h : (Fin (d + 2) → K) →ₗ[K] K) (i : Fin (m + 3)) : K :=\n  framedCycleCrossRatioOfLifts framedCycleZero framedCycleInfinity\n    (framedCycleReflectedPredecessor p q h i) (framedCycleProjectedSuccessor p q h i)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "用 $o,\\iota,r,s$ 表示这四点的齐次代表元，取交比\n$$\n\\operatorname{cr}(O,I;R_i,S_i)\n=\\frac{\\det(o,r)\\det(\\iota,s)}{\\det(\\iota,r)\\det(o,s)}.\n$$",
+      "id": "projective-cross-ratio-zh",
+      "lean_fragment": "noncomputable def framedCycleDetTwo {K : Type*} [Field K] (u v : K × K) : K :=\n  Matrix.det !![u.1, v.1; u.2, v.2]\n\ndef framedCycleFourDistinct {K : Type*} [Field K] (o i r s : K × K) : Prop :=\n  framedCycleDetTwo o i ≠ 0 ∧ framedCycleDetTwo o r ≠ 0 ∧ framedCycleDetTwo o s ≠ 0 ∧\n    framedCycleDetTwo i r ≠ 0 ∧ framedCycleDetTwo i s ≠ 0 ∧ framedCycleDetTwo r s ≠ 0\n\n/-- The determinant quotient for the ordered projective quadruple (o, i, r, s). -/\nnoncomputable def framedCycleCrossRatioOfLifts {K : Type*} [Field K]\n    (o i r s : K × K) : K :=\n  (framedCycleDetTwo o r * framedCycleDetTwo i s) /\n    (framedCycleDetTwo i r * framedCycleDetTwo o s)\n\nnoncomputable def framedCycleCrossRatio {K : Type*} [Field K]\n    (o i r s : Projectivization K (K × K)) : K :=\n  framedCycleCrossRatioOfLifts o.rep i.rep r.rep s.rep",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "恰好保留四个射影点两两不同的下标，记其集合为 $J_h$。交比公式的值等于 $1$ 当且仅当该下标被略去。",
+      "id": "four-distinct-filter-zh",
+      "lean_fragment": "          (∀ i : Fin (m + 3),\n            Function.Surjective (framedCyclePencil h (framedCycleFrameCovector (P i) (Q i))) ∧\n            (framedCycleFactor P Q h i = 1 ↔ i ∉ framedCycleCrossRatioVertices P Q h) ∧\n            let r := framedCycleReflectedPredecessor P Q h i\n            let s := framedCycleProjectedSuccessor P Q h i\n            ∃ (ho : (framedCycleZero : ℝ × ℝ) ≠ 0)\n              (hi : (framedCycleInfinity : ℝ × ℝ) ≠ 0) (hr : r ≠ 0) (hs : s ≠ 0),\n              let O := Projectivization.mk ℝ framedCycleZero ho\n              let I := Projectivization.mk ℝ framedCycleInfinity hi\n              let R := Projectivization.mk ℝ r hr\n              let S := Projectivization.mk ℝ s hs\n              framedCycleFactor P Q h i = framedCycleCrossRatio O I R S ∧\n                (i ∈ framedCycleCrossRatioVertices P Q h ↔\n                  O ≠ I ∧ O ≠ R ∧ O ≠ S ∧ I ≠ R ∧ I ≠ S ∧ R ≠ S)) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "保留因子的乘积满足\n$$\n\\prod_{i\\in J_h}\\operatorname{cr}(O,I;R_i,S_i)\n=\\prod_{i=1}^N\\frac{[p_i\\,p_{i+1}\\,q_{i+1}]}{[p_i\\,p_{i+1}\\,q_i]}.\n$$",
+      "id": "ordered-product-zh",
+      "lean_fragment": "      let hInfinity : (Fin (d + 2) → ℝ) →ₗ[ℝ] ℝ := LinearMap.proj (Fin.last (d + 1))\n      (framedCycleCeva P Q =\n        ∏ i ∈ framedCycleCrossRatioVertices P Q hInfinity, framedCycleFactor P Q hInfinity i) ∧\n        ∀ (h : (Fin (d + 2) → ℝ) →ₗ[ℝ] ℝ), (∀ i, h (P i) ≠ 0) →\n          (∏ i ∈ framedCycleCrossRatioVertices P Q h, framedCycleFactor P Q h i) =\n            (∏ i ∈ framedCycleCrossRatioVertices P Q hInfinity, framedCycleFactor P Q hInfinity i) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "这个等式对取末坐标的线性泛函和任意其他满足条件的 $h$ 都成立，因此最终乘积与辅助超平面的选择无关。",
+      "id": "auxiliary-independence-zh",
+      "lean_fragment": "      let hInfinity : (Fin (d + 2) → ℝ) →ₗ[ℝ] ℝ := LinearMap.proj (Fin.last (d + 1))\n      (framedCycleCeva P Q =\n        ∏ i ∈ framedCycleCrossRatioVertices P Q hInfinity, framedCycleFactor P Q hInfinity i) ∧\n        ∀ (h : (Fin (d + 2) → ℝ) →ₗ[ℝ] ℝ), (∀ i, h (P i) ≠ 0) →\n          (∏ i ∈ framedCycleCrossRatioVertices P Q h, framedCycleFactor P Q h i) =\n            (∏ i ∈ framedCycleCrossRatioVertices P Q hInfinity, framedCycleFactor P Q hInfinity i) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "对于由 $A\\in\\mathrm{GL}_{n+1}(\\mathbb R)$ 表示的任一射影变换，用 $A$ 变换循环顶点和框架点的齐次提升，并用 $h\\circ A^{-1}$ 表示变换后的辅助超平面。每个局部因子的值与保留的下标集合都保持不变。",
+      "id": "projective-transport-zh",
+      "lean_fragment": "          ∀ (A : (Fin (d + 2) → ℝ) ≃ₗ[ℝ] (Fin (d + 2) → ℝ)) (i : Fin (m + 3)),\n            let P' := A ∘ P\n            let Q' := fun j => A ∘ Q j\n            let h' := h.comp A.symm.toLinearMap\n            (framedCycleFactor P' Q' h' i = framedCycleFactor P Q h i) ∧\n              (i ∈ framedCycleCrossRatioVertices P' Q' h' ↔\n                i ∈ framedCycleCrossRatioVertices P Q h)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-d04a404efb3179ff15b3644732845dd70a8b048b",
+  "reading": {
+    "en": {
+      "contribution": "A common auxiliary hyperplane lets each framed vertex supply a cross ratio in a projective pencil. The product uses the original bracket assumptions and covers cases where the affine intersection is unavailable. Transporting the auxiliary hyperplane preserves each factor and the choice of retained vertices.",
+      "credit": "Oleg Karpenkov and Bernd Schulze posed the question and proved projective invariance of the full coefficient. Trureturing supplies the formal factorization.",
+      "motivation": "The Ceva coefficient gives the geometric side of a cycle equation for stresses in a framework. The authors asked whether it has a natural expression as a product of cross ratios.",
+      "statement": "Can the Ceva coefficient of a framed cycle be written as a product of cross-ratios in a natural way? Prove the following factorization.\n\nTake any common auxiliary projective hyperplane $\\ker h$ avoiding all the cycle vertices, so $h(P_i)\\ne 0$ for every $i$. At vertex $i$, put $F_i(x)=\\det(x,P_i,Q_i)$, with the entries of $Q_i$ used as separate columns. Its kernel is the hyperplane of the framed vertex. The local pencil consists of the hyperplanes through $\\ker h\\cap\\ker F_i$ and is given by the surjective map $L_i(x)=(h(x),F_i(x))$. On the resulting projective line use the ordered points\n$$\n\\begin{gathered}\nO=[1:0],\\qquad I=[0:1],\\\\\nR_i=[h(P_{i-1}):-F_i(P_{i-1})],\\\\\nS_i=[h(P_{i+1}):F_i(P_{i+1})].\n\\end{gathered}\n$$\nThus $R_i$ is the projection of the predecessor followed by reflection in the second coordinate, and $S_i$ is the projection of the successor. For homogeneous representatives $o,\\iota,r,s$ of these points, use the cross-ratio\n$$\n\\operatorname{cr}(O,I;R_i,S_i)\n=\\frac{\\det(o,r)\\det(\\iota,s)}{\\det(\\iota,r)\\det(o,s)}.\n$$\nKeep exactly the indices $J_h$ at which the four projective points are pairwise distinct. The quotient equals $1$ exactly at the omitted indices. The filtered product satisfies\n$$\n\\prod_{i\\in J_h}\\operatorname{cr}(O,I;R_i,S_i)\n=\\prod_{i=1}^N\\frac{[p_i\\,p_{i+1}\\,q_{i+1}]}{[p_i\\,p_{i+1}\\,q_i]}.\n$$\nThe identity holds for the last-coordinate covector and every other admissible $h$, so the final product is independent of the auxiliary hyperplane. Under any projective transformation represented by $A\\in\\mathrm{GL}_{n+1}(\\mathbb R)$, transport the cycle and frame lifts by $A$ and use $h\\circ A^{-1}$ for the transported hyperplane. Each local value and the set of retained indices are then preserved.",
+      "title": "A natural cross-ratio factorization of the framed-cycle Ceva coefficient"
+    },
+    "zh": {
+      "contribution": "借助一个公共辅助超平面，可以在每个框架顶点的射影超平面束中构造交比。乘积分解沿用原文的行列式非零假设，也适用于仿射交点不存在的情形。随射影变换移动辅助超平面时，各因子的值和保留的顶点都保持不变。",
+      "credit": "奥列格·卡尔彭科夫和贝恩德·舒尔策提出了这个问题，并证明了整个系数的射影不变性。Trureturing 给出了形式化的乘积分解。",
+      "motivation": "塞瓦系数给出了框架应力循环方程中的几何部分。原作者询问能否自然地把这个系数写成若干交比的乘积。",
+      "statement": "能否自然地将框架循环的塞瓦系数写成交比的乘积？证明如下分解。\n\n任选一个避开所有循环顶点的公共辅助射影超平面 $\\ker h$，即每个 $i$ 都满足 $h(P_i)\\ne 0$。在顶点 $i$ 处，令 $F_i(x)=\\det(x,P_i,Q_i)$，其中 $Q_i$ 的各项分别作为列。其核是由该顶点及其框架点确定的超平面。经过 $\\ker h\\cap\\ker F_i$ 的超平面构成该顶点的超平面束，由满射 $L_i(x)=(h(x),F_i(x))$ 给出。在对应的射影线上按顺序取四点\n$$\n\\begin{gathered}\nO=[1:0],\\qquad I=[0:1],\\\\\nR_i=[h(P_{i-1}):-F_i(P_{i-1})],\\\\\nS_i=[h(P_{i+1}):F_i(P_{i+1})].\n\\end{gathered}\n$$\n也就是说，先投影前驱顶点，再将第二个坐标变号，得到 $R_i$；投影后继顶点得到 $S_i$。用 $o,\\iota,r,s$ 表示这四点的齐次代表元，取交比\n$$\n\\operatorname{cr}(O,I;R_i,S_i)\n=\\frac{\\det(o,r)\\det(\\iota,s)}{\\det(\\iota,r)\\det(o,s)}.\n$$\n恰好保留四个射影点两两不同的下标，记其集合为 $J_h$。交比公式的值等于 $1$ 当且仅当该下标被略去。保留因子的乘积满足\n$$\n\\prod_{i\\in J_h}\\operatorname{cr}(O,I;R_i,S_i)\n=\\prod_{i=1}^N\\frac{[p_i\\,p_{i+1}\\,q_{i+1}]}{[p_i\\,p_{i+1}\\,q_i]}.\n$$\n这个等式对取末坐标的线性泛函和任意其他满足条件的 $h$ 都成立，因此最终乘积与辅助超平面的选择无关。对于由 $A\\in\\mathrm{GL}_{n+1}(\\mathbb R)$ 表示的任一射影变换，用 $A$ 变换循环顶点和框架点的齐次提升，并用 $h\\circ A^{-1}$ 表示变换后的辅助超平面。每个局部因子的值与保留的下标集合都保持不变。",
+      "title": "框架循环塞瓦系数的自然交比乘积分解"
+    }
+  },
+  "repository": "lean4human/L4H-20261218-122301-409C-FramedCycleCevaCoefficientCrossRatioFactorization",
+  "review_scope": {
+    "boundary_cases": "The plane triangle is included. All unit factors can be omitted, giving an empty product of one. Parallel affine intersection lines still give nonzero pencil coordinates and an ordinary cross-ratio when the four points are distinct. The construction uses neither an affine intersection nor a distinctness assumption on predecessor and successor positions. The bracket hypotheses govern all allowed coincidences. The transported lifts may reach old affine infinity.",
+    "correspondence": {
+      "conclusion": "The ordered projective quotient at each vertex uses the reflected predecessor and the unreflected successor. Filtering out precisely the unit factors gives the bracket coefficient, the same for every admissible auxiliary hyperplane. Transport of all lifts and of the same auxiliary hyperplane preserves every factor and membership in the filter.",
+      "correspondence": "Both frozen files match the GitHub objects at the requested manuscript commit. The target also matches the corrected administrative Lean input and the SHA-256 recorded in the review context. Both titles, statements, assumption blocks and source fields match the administrative readback. Locked KaTeX 0.19.1 rendered 20 statement occurrences and 15 assumption occurrences in each language, 70 in total. All formula bodies agree across the localizations, with the standalone index positioned according to the language. Each proposal entry has an exact continuous excerpt and an exact continuous Lean fragment, with one audit entry for that identifier.",
+      "definitions": "Section 1.2 gives the ambient dimension bound. On printed page 6, Definition 2.1 gives the difference-column bracket, Remark 2.2 identifies it with the homogeneous determinant, and Definition 2.3 specifies the cyclic vertices, ordered frames and permitted coincident points. Definition 2.4 takes the successor-frame bracket over the current-frame bracket at each edge. https://arxiv.org/pdf/2612.13977v1#page=6",
+      "hypotheses": "Both languages require both brackets at every adjacent edge to be nonzero, with no additional affine intersection requirement. The common auxiliary covector is subject to avoidance of all cycle vertices. It can be the last-coordinate covector. The numerator and denominator hypotheses give nonzero evaluations on the predecessor and successor in the local pencil.",
+      "reviewer": "site-review-zTIzdqVYSui2_Y42_irE17UOYjC-_KD0d6wtJXdMKjA",
+      "scope": "Remark 2.10 gives a local affine ratio when the predecessor and successor are distinct and the joining line meets the framed hyperplane. Corollary 2.8 proves invariance of the total Ceva coefficient for projective maps taking all points to affine points. Trureturing's pinned theorem supplies the projective answer to Problem 2.11 for the entire original bracket domain. Problem 7.1 on printed page 27 independently asks, “How should one choose the phantom and the cycles in order to solve the system (10) in the simplest way?” Theorem 4.4 relates this system to reconstructing stresses. The later problem asks how to select phantom splittings and cycles and eliminate their auxiliary variables. The original discusses hand-selected examples and leaves general combinatorial selection and the control of exceptional configurations open. The frozen target and the prior-solution theorem address the geometric factorization used in one coefficient. https://arxiv.org/pdf/2612.13977v1#page=8 https://arxiv.org/pdf/2612.13977v1#page=27 https://github.com/the-omega-institute/trureturing/blob/f756fd7a6fd9869b09ad875b9114a42b6a8d663d/D5/S3/Geometry/Projective/CevaCrossRatio.lean#L377",
+      "source_statement": "Karpenkov and Schulze ask on printed page 8, “Can the Ceva coefficient be written as a product of cross-ratios in a natural way?” The frozen English and Chinese open with this question and then specify the construction whose correctness answers it. https://arxiv.org/pdf/2612.13977v1#page=8"
+    },
+    "dependencies": "Target.lean imports Mathlib for its basis determinant, finite vectors, linear maps and equivalences, projectivization and finite products. The corrected administrative record saves the exact pinned theorem as role prior-solution and credits the original authors separately. The supplied Upstream.lean matches the blob at the cited Trureturing commit. The affine theorem at lines 377–413 has the same definitions and conclusions after renaming, and its proof at lines 414–467 invokes the reindexing, filtering and transport results. This approval is based on source inspection, formula rendering and determinant checks. Official target admission, proof PR verification and public readback are the remaining acceptance stages. https://github.com/the-omega-institute/trureturing/blob/f756fd7a6fd9869b09ad875b9114a42b6a8d663d/D5/S3/Geometry/Projective/CevaCrossRatio.lean#L377",
+    "domains": "The cycle length is every N ≥ 3 and the real affine dimension is every n ≥ 2, with homogeneous dimension n + 1. Vertices are indexed cyclically and each has exactly n − 1 ordered frame points. In Lean these counts are m + 3, d + 1, d + 2 and d respectively. The projective quotient has two real coordinates. Projective transport acts on lifts by an invertible real linear map.",
+    "nonvacuity": "For each length and dimension choose the vertices at distinct parameters on the real moment curve and take the ordered frame at each vertex from the same further distinct parameters. Each bracket is a nonzero Vandermonde determinant up to sign. The last covector takes value one on all the resulting vertex lifts. In the triangle (0,0), (4,0), (0,4), the opposite-edge midpoint frames give only unit factors. Using (3,1) for the frame at the first vertex instead gives exactly one retained factor of three.",
+    "preparer": "site-publication-d04a404efb3179ff15b3644732845dd70a8b048b",
+    "reviewer": "site-review-zTIzdqVYSui2_Y42_irE17UOYjC-_KD0d6wtJXdMKjA",
+    "source_sha256": "31d9159e0a9477b2f2952806037bee6180989b0da6c58f60da15e71197345138",
+    "target_digest": "f44e8af1fb8dc629f6b085acbb9064af159a8ab45aa130928b20d033603356c2"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Oleg Karpenkov",
+      "Bernd Schulze"
+    ],
+    "locator": "Problem 2.11 (p. 8), with Definitions 2.1–2.4 (p. 6), Corollary 2.8 and Remark 2.10 (p. 8), arXiv:2612.13977v1.",
+    "path": "README.md",
+    "prior_credit": "Karpenkov and Schulze posed the question and proved projective invariance of the coefficient. Trureturing supplies the full filtered cross-ratio factorization in the cited fixed Lean theorem.",
+    "revision": "d04a404efb3179ff15b3644732845dd70a8b048b",
+    "sha256": "31d9159e0a9477b2f2952806037bee6180989b0da6c58f60da15e71197345138"
+  },
+  "source_digest": "31d9159e0a9477b2f2952806037bee6180989b0da6c58f60da15e71197345138",
+  "sources": {
+    "README.md": {
+      "sha256": "31d9159e0a9477b2f2952806037bee6180989b0da6c58f60da15e71197345138"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators\n\n/-- The columns are the homogeneous lifts of the two vertices and the ordered frame. -/\nnoncomputable def framedCycleBracket {K : Type*} [Field K] {d : ℕ}\n    (a b : Fin (d + 2) → K) (q : Fin d → Fin (d + 2) → K) : K :=\n  (Pi.basisFun K (Fin (d + 2))).det (Matrix.vecCons a (Matrix.vecCons b q))\n\n/-- The local covector sending a point x to the bracket with x in the first column. -/\nnoncomputable def framedCycleFrameCovector {K : Type*} [Field K] {d : ℕ}\n    (p : Fin (d + 2) → K) (q : Fin d → Fin (d + 2) → K) :\n    (Fin (d + 2) → K) →ₗ[K] K :=\n  (Pi.basisFun K (Fin (d + 2))).det.toMultilinearMap.toLinearMap\n    (Matrix.vecCons 0 (Matrix.vecCons p q)) 0\n\ndef framedCyclePencil {K V : Type*} [Field K] [AddCommGroup V] [Module K V]\n    (h F : V →ₗ[K] K) : V →ₗ[K] K × K :=\n  h.prod F\n\nnoncomputable def framedCycleDetTwo {K : Type*} [Field K] (u v : K × K) : K :=\n  Matrix.det !![u.1, v.1; u.2, v.2]\n\ndef framedCycleFourDistinct {K : Type*} [Field K] (o i r s : K × K) : Prop :=\n  framedCycleDetTwo o i ≠ 0 ∧ framedCycleDetTwo o r ≠ 0 ∧ framedCycleDetTwo o s ≠ 0 ∧\n    framedCycleDetTwo i r ≠ 0 ∧ framedCycleDetTwo i s ≠ 0 ∧ framedCycleDetTwo r s ≠ 0\n\n/-- The determinant quotient for the ordered projective quadruple (o, i, r, s). -/\nnoncomputable def framedCycleCrossRatioOfLifts {K : Type*} [Field K]\n    (o i r s : K × K) : K :=\n  (framedCycleDetTwo o r * framedCycleDetTwo i s) /\n    (framedCycleDetTwo i r * framedCycleDetTwo o s)\n\nnoncomputable def framedCycleCrossRatio {K : Type*} [Field K]\n    (o i r s : Projectivization K (K × K)) : K :=\n  framedCycleCrossRatioOfLifts o.rep i.rep r.rep s.rep\n\ndef framedCycleZero {K : Type*} [Field K] : K × K := (1, 0)\n\ndef framedCycleInfinity {K : Type*} [Field K] : K × K := (0, 1)\n\ndef framedCycleReflect {K : Type*} [Field K] (u : K × K) : K × K := (u.1, -u.2)\n\n/-- The ordered bracket ratios of Definition 2.4. -/\nnoncomputable def framedCycleCeva {K : Type*} [Field K] {m d : ℕ}\n    (p : Fin (m + 3) → Fin (d + 2) → K)\n    (q : Fin (m + 3) → Fin d → Fin (d + 2) → K) : K :=\n  ∏ i : Fin (m + 3),\n    framedCycleBracket (p i) (p (finRotate (m + 3) i)) (q (finRotate (m + 3) i)) /\n      framedCycleBracket (p i) (p (finRotate (m + 3) i)) (q i)\n\n/-- Project the predecessor through the local pencil and reflect its second coordinate. -/\nnoncomputable def framedCycleReflectedPredecessor {K : Type*} [Field K] {m d : ℕ}\n    (p : Fin (m + 3) → Fin (d + 2) → K)\n    (q : Fin (m + 3) → Fin d → Fin (d + 2) → K)\n    (h : (Fin (d + 2) → K) →ₗ[K] K) (i : Fin (m + 3)) : K × K :=\n  framedCycleReflect\n    (framedCyclePencil h (framedCycleFrameCovector (p i) (q i)) (p ((finRotate (m + 3)).symm i)))\n\nnoncomputable def framedCycleProjectedSuccessor {K : Type*} [Field K] {m d : ℕ}\n    (p : Fin (m + 3) → Fin (d + 2) → K)\n    (q : Fin (m + 3) → Fin d → Fin (d + 2) → K)\n    (h : (Fin (d + 2) → K) →ₗ[K] K) (i : Fin (m + 3)) : K × K :=\n  framedCyclePencil h (framedCycleFrameCovector (p i) (q i)) (p (finRotate (m + 3) i))\n\nnoncomputable def framedCycleFactor {K : Type*} [Field K] {m d : ℕ}\n    (p : Fin (m + 3) → Fin (d + 2) → K)\n    (q : Fin (m + 3) → Fin d → Fin (d + 2) → K)\n    (h : (Fin (d + 2) → K) →ₗ[K] K) (i : Fin (m + 3)) : K :=\n  framedCycleCrossRatioOfLifts framedCycleZero framedCycleInfinity\n    (framedCycleReflectedPredecessor p q h i) (framedCycleProjectedSuccessor p q h i)\n\nnoncomputable def framedCycleCrossRatioVertices {K : Type*} [Field K] {m d : ℕ}\n    (p : Fin (m + 3) → Fin (d + 2) → K)\n    (q : Fin (m + 3) → Fin d → Fin (d + 2) → K)\n    (h : (Fin (d + 2) → K) →ₗ[K] K) : Finset (Fin (m + 3)) := by\n  classical\n  exact (Finset.univ : Finset (Fin (m + 3))).filter fun (i : Fin (m + 3)) =>\n    framedCycleFourDistinct (framedCycleZero : K × K) framedCycleInfinity\n      (framedCycleReflectedPredecessor p q h i) (framedCycleProjectedSuccessor p q h i)\n\n/-- Problem 2.11 with length m + 3 and affine dimension d + 1. -/\ndef wishpool_target_prop : Prop :=\n  ∀ {m d : ℕ}, 1 ≤ d →\n    ∀ (p : Fin (m + 3) → Fin (d + 1) → ℝ)\n      (q : Fin (m + 3) → Fin d → Fin (d + 1) → ℝ)\n      (hnum : ∀ i : Fin (m + 3),\n        framedCycleBracket (Fin.snoc (α := fun _ => ℝ) (p i) 1)\n          (Fin.snoc (α := fun _ => ℝ) (p (finRotate (m + 3) i)) 1)\n          (fun j : Fin d => Fin.snoc (α := fun _ => ℝ) (q (finRotate (m + 3) i) j) 1) ≠ 0)\n      (hden : ∀ i : Fin (m + 3),\n        framedCycleBracket (Fin.snoc (α := fun _ => ℝ) (p i) 1)\n          (Fin.snoc (α := fun _ => ℝ) (p (finRotate (m + 3) i)) 1)\n          (fun j : Fin d => Fin.snoc (α := fun _ => ℝ) (q i j) 1) ≠ 0),\n      let P : Fin (m + 3) → Fin (d + 2) → ℝ := fun i => Fin.snoc (α := fun _ => ℝ) (p i) 1\n      let Q : Fin (m + 3) → Fin d → Fin (d + 2) → ℝ :=\n        fun i j => Fin.snoc (α := fun _ => ℝ) (q i j) 1\n      let hInfinity : (Fin (d + 2) → ℝ) →ₗ[ℝ] ℝ := LinearMap.proj (Fin.last (d + 1))\n      (framedCycleCeva P Q =\n        ∏ i ∈ framedCycleCrossRatioVertices P Q hInfinity, framedCycleFactor P Q hInfinity i) ∧\n        ∀ (h : (Fin (d + 2) → ℝ) →ₗ[ℝ] ℝ), (∀ i, h (P i) ≠ 0) →\n          (∏ i ∈ framedCycleCrossRatioVertices P Q h, framedCycleFactor P Q h i) =\n            (∏ i ∈ framedCycleCrossRatioVertices P Q hInfinity, framedCycleFactor P Q hInfinity i) ∧\n          (∀ i : Fin (m + 3),\n            Function.Surjective (framedCyclePencil h (framedCycleFrameCovector (P i) (Q i))) ∧\n            (framedCycleFactor P Q h i = 1 ↔ i ∉ framedCycleCrossRatioVertices P Q h) ∧\n            let r := framedCycleReflectedPredecessor P Q h i\n            let s := framedCycleProjectedSuccessor P Q h i\n            ∃ (ho : (framedCycleZero : ℝ × ℝ) ≠ 0)\n              (hi : (framedCycleInfinity : ℝ × ℝ) ≠ 0) (hr : r ≠ 0) (hs : s ≠ 0),\n              let O := Projectivization.mk ℝ framedCycleZero ho\n              let I := Projectivization.mk ℝ framedCycleInfinity hi\n              let R := Projectivization.mk ℝ r hr\n              let S := Projectivization.mk ℝ s hs\n              framedCycleFactor P Q h i = framedCycleCrossRatio O I R S ∧\n                (i ∈ framedCycleCrossRatioVertices P Q h ↔\n                  O ≠ I ∧ O ≠ R ∧ O ≠ S ∧ I ≠ R ∧ I ≠ S ∧ R ≠ S)) ∧\n          ∀ (A : (Fin (d + 2) → ℝ) ≃ₗ[ℝ] (Fin (d + 2) → ℝ)) (i : Fin (m + 3)),\n            let P' := A ∘ P\n            let Q' := fun j => A ∘ Q j\n            let h' := h.comp A.symm.toLinearMap\n            (framedCycleFactor P' Q' h' i = framedCycleFactor P Q h i) ∧\n              (i ∈ framedCycleCrossRatioVertices P' Q' h' ↔\n                i ∈ framedCycleCrossRatioVertices P Q h)\n",
+    "state": "preparing",
+    "target_digest": "f44e8af1fb8dc629f6b085acbb9064af159a8ab45aa130928b20d033603356c2"
+  },
+  "target_id": "proposition"
+}
