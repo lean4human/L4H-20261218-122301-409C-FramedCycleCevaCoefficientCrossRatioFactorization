@@ -9,5 +9,34 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261218-122301-409C-FramedCycleCevaCoefficientCrossRatioFactorization",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "state": "preparing",
+      "target_digest": "f44e8af1fb8dc629f6b085acbb9064af159a8ab45aa130928b20d033603356c2",
+      "source": {
+        "revision": "a99a48c2b2905de078a561261d68b3ef4614d431",
+        "path": "README.md",
+        "sha256": "821d3dba7a702ecd4b57d1c004084ac7ad5e96be9b66a55fd9c9797abc39ff15",
+        "authors": [
+          "Oleg Karpenkov",
+          "Bernd Schulze"
+        ],
+        "locator": "Problem 2.11 (p. 8), with Definitions 2.1–2.4 (p. 6), Corollary 2.8 and Remark 2.10 (p. 8), arXiv:2612.13977v1.",
+        "prior_credit": "Karpenkov and Schulze posed the question and proved projective invariance of the coefficient. Trureturing supplies the full filtered cross-ratio factorization in the cited fixed Lean theorem."
+      },
+      "reading": {
+        "en": {
+          "statement": "Can the Ceva coefficient of a framed cycle be written as a product of cross-ratios in a natural way? Prove the following factorization.\n\nTake any common auxiliary projective hyperplane $\\ker h$ avoiding all the cycle vertices, so $h(P_i)\\ne 0$ for every $i$. At vertex $i$, put $F_i(x)=\\det(x,P_i,Q_i)$, with the entries of $Q_i$ used as separate columns. Its kernel is the hyperplane of the framed vertex. The local pencil consists of the hyperplanes through $\\ker h\\cap\\ker F_i$ and is given by the surjective map $L_i(x)=(h(x),F_i(x))$. On the resulting projective line use the ordered points\n$$\n\\begin{gathered}\nO=[1:0],\\qquad I=[0:1],\\\\\nR_i=[h(P_{i-1}):-F_i(P_{i-1})],\\\\\nS_i=[h(P_{i+1}):F_i(P_{i+1})].\n\\end{gathered}\n$$\nThus $R_i$ is the projection of the predecessor followed by reflection in the second coordinate, and $S_i$ is the projection of the successor. For homogeneous representatives $o,\\iota,r,s$ of these points, use the cross-ratio\n$$\n\\operatorname{cr}(O,I;R_i,S_i)\n=\\frac{\\det(o,r)\\det(\\iota,s)}{\\det(\\iota,r)\\det(o,s)}.\n$$\nKeep exactly the indices $J_h$ at which the four projective points are pairwise distinct. The quotient equals $1$ exactly at the omitted indices. The filtered product satisfies\n$$\n\\prod_{i\\in J_h}\\operatorname{cr}(O,I;R_i,S_i)\n=\\prod_{i=1}^N\\frac{[p_i\\,p_{i+1}\\,q_{i+1}]}{[p_i\\,p_{i+1}\\,q_i]}.\n$$\nThe identity holds for the last-coordinate covector and every other admissible $h$, so the final product is independent of the auxiliary hyperplane. Under any projective transformation represented by $A\\in\\mathrm{GL}_{n+1}(\\mathbb R)$, transport the cycle and frame lifts by $A$ and use $h\\circ A^{-1}$ for the transported hyperplane. Each local value and the set of retained indices are then preserved.",
+          "title": "A natural cross-ratio factorization of the framed-cycle Ceva coefficient",
+          "value": "This factorization expresses the coefficient in a framework’s cycle stress equation using projective data attached to its framed vertices. It also applies when the affine intersection in Remark 2.10 is unavailable."
+        },
+        "zh": {
+          "statement": "能否自然地将框架循环的塞瓦系数写成交比的乘积？证明如下分解。\n\n任选一个避开所有循环顶点的公共辅助射影超平面 $\\ker h$，即每个 $i$ 都满足 $h(P_i)\\ne 0$。在顶点 $i$ 处，令 $F_i(x)=\\det(x,P_i,Q_i)$，其中 $Q_i$ 的各项分别作为列。其核是由该顶点及其框架点确定的超平面。经过 $\\ker h\\cap\\ker F_i$ 的超平面构成该顶点的超平面束，由满射 $L_i(x)=(h(x),F_i(x))$ 给出。在对应的射影线上按顺序取四点\n$$\n\\begin{gathered}\nO=[1:0],\\qquad I=[0:1],\\\\\nR_i=[h(P_{i-1}):-F_i(P_{i-1})],\\\\\nS_i=[h(P_{i+1}):F_i(P_{i+1})].\n\\end{gathered}\n$$\n也就是说，先投影前驱顶点，再将第二个坐标变号，得到 $R_i$；投影后继顶点得到 $S_i$。用 $o,\\iota,r,s$ 表示这四点的齐次代表元，取交比\n$$\n\\operatorname{cr}(O,I;R_i,S_i)\n=\\frac{\\det(o,r)\\det(\\iota,s)}{\\det(\\iota,r)\\det(o,s)}.\n$$\n恰好保留四个射影点两两不同的下标，记其集合为 $J_h$。交比公式的值等于 $1$ 当且仅当该下标被略去。保留因子的乘积满足\n$$\n\\prod_{i\\in J_h}\\operatorname{cr}(O,I;R_i,S_i)\n=\\prod_{i=1}^N\\frac{[p_i\\,p_{i+1}\\,q_{i+1}]}{[p_i\\,p_{i+1}\\,q_i]}.\n$$\n这个等式对取末坐标的线性泛函和任意其他满足条件的 $h$ 都成立，因此最终乘积与辅助超平面的选择无关。对于由 $A\\in\\mathrm{GL}_{n+1}(\\mathbb R)$ 表示的任一射影变换，用 $A$ 变换循环顶点和框架点的齐次提升，并用 $h\\circ A^{-1}$ 表示变换后的辅助超平面。每个局部因子的值与保留的下标集合都保持不变。",
+          "title": "框架循环塞瓦系数的自然交比乘积分解",
+          "value": "该分解用附着于各框架顶点的射影数据表达框架的循环应力方程中的系数。即使注记 2.10 所用的仿射交点不存在，分解依然成立。"
+        }
+      }
+    }
+  }
 }
