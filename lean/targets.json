@@ -15,9 +15,9 @@
       "state": "preparing",
       "target_digest": "f44e8af1fb8dc629f6b085acbb9064af159a8ab45aa130928b20d033603356c2",
       "source": {
-        "revision": "a99a48c2b2905de078a561261d68b3ef4614d431",
+        "revision": "d04a404efb3179ff15b3644732845dd70a8b048b",
         "path": "README.md",
-        "sha256": "821d3dba7a702ecd4b57d1c004084ac7ad5e96be9b66a55fd9c9797abc39ff15",
+        "sha256": "31d9159e0a9477b2f2952806037bee6180989b0da6c58f60da15e71197345138",
         "authors": [
           "Oleg Karpenkov",
           "Bernd Schulze"
